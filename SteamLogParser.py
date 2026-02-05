@@ -4,6 +4,9 @@ import time
 from datetime import datetime
 from pathlib import Path
 
+PAUSED_KEYWORDS = ('Suspended', 'Stopping', 'canceled')
+DOWNLOADING_KEYWORDS = ('Downloading', 'Preallocating', 'Verifying', 'Running Update,Downloading')
+
 def get_steam_path():
     """Поиск пути к папке Steam, с помощью редактора реестра"""
     try:
@@ -31,7 +34,6 @@ def monitor_downloads(duration_minutes=5, interval_seconds=60):
             return
 
         analyze_logs(log_file, steam_path)
-        minutes += 1
         if minutes + 1 == duration_minutes:
             break
         time.sleep(interval_seconds)
@@ -67,7 +69,7 @@ def analyze_logs(log_file, steam_path):
                         status_part = line.split(': ', 1)[1].strip().rstrip(',')
 
                         # 1. ПРИОСТАНОВЛЕНЫЕ ИГРЫ
-                        if any(keyword in status_part for keyword in ['Suspended', 'Stopping', 'canceled']):
+                        if any(keyword in status_part for keyword in PAUSED_KEYWORDS):
                             if name not in paused_games:
                                 paused_games.add(name)
                             if name in downloading_games:
@@ -76,7 +78,7 @@ def analyze_logs(log_file, steam_path):
                                 finished_games.remove(name)
 
                         # 2. СКАЧИВАЮЩИЕСЯ ИГРЫ
-                        elif any(keyword in status_part for keyword in ['Downloading', 'Preallocating', 'Verifying', 'Running Update,Downloading']):
+                        elif any(keyword in status_part for keyword in DOWNLOADING_KEYWORDS):
                             if name not in downloading_games:
                                 downloading_games.add(name)
                             if name in paused_games:
