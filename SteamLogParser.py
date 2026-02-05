@@ -34,9 +34,8 @@ def monitor_downloads(duration_minutes=5, interval_seconds=60):
             return
 
         analyze_logs(log_file, steam_path)
-        if minutes + 1 == duration_minutes:
-            break
-        time.sleep(interval_seconds)
+        if minutes < duration_minutes - 1:
+            time.sleep(interval_seconds)
 
     print("Мониторинг успешно завершен!")
 
@@ -102,10 +101,11 @@ def analyze_logs(log_file, steam_path):
                 if downloading_games:
                     print(f"Скачивается: {', '.join(downloading_games)}")
                 if paused_games:
-                    print(f"Приостановлено: {', '.join(paused_games)}")
+                    print(f"Скачивание приостановлено: {', '.join(paused_games)}")
                 if finished_games:
                     print(f"Установка завершена: {', '.join(finished_games)}")
-                print(f"Текущая скорость: {current_speed}")
+                if downloading_games:
+                    print(f"Текущая скорость: {current_speed}")
             else:
                 print("Нет активных загрузок")
 
